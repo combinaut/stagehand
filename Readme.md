@@ -1,4 +1,4 @@
-## Stagehand [![Gem Version](https://badge.fury.io/rb/combinaut_stagehand.svg)](https://badge.fury.io/rb/combinaut_stagehand)
+## Stagehand [![GitHub release](https://img.shields.io/github/v/release/combinaut/stagehand)](https://github.com/combinaut/stagehand/releases)
 
 By [Combinaut](http://www.combinaut.com/).
 
@@ -37,8 +37,12 @@ Rails 5.2 and 6.x appraisals were dropped for these reasons:
 1. Add **Stagehand** to your Gemfile:
 
   ```ruby
-  gem 'stagehand', :github => 'combinaut/stagehand'
+  source "https://rubygems.pkg.github.com/combinaut" do
+    gem "combinaut_stagehand"
+  end
   ```
+
+  Installing `combinaut_stagehand` from GitHub Packages requires a classic GitHub token with `read:packages`, even when the package is public (see [GitHub's RubyGems authentication instructions](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-rubygems-registry#authenticating-with-a-personal-access-token)).
 
 2. Make a copy of your existing database, this will serve as the Production database, while your current database will
 be used as the staging database.
@@ -668,3 +672,18 @@ ruby bin/parallel_appraisal -- rspec spec/lib/staging/model_spec.rb
 ```
 
 Environment variables (`JOBS`, `APPRAISALS`, `APPRAISAL_COMMAND`) are also supported as fallbacks.
+
+
+## Releasing
+
+Releases are automated with [release-please](https://github.com/googleapis/release-please) from `master` using Conventional Commits. Merging a release-please PR tags `vX.Y.Z`, creates a GitHub Release, and publishes `combinaut_stagehand` to GitHub Packages (`https://rubygems.pkg.github.com/combinaut`).
+
+| Commit prefix / footer | Version bump |
+| --- | --- |
+| `fix:`, `perf:`, `revert:` | patch |
+| `feat:`, `feature:` | minor |
+| A type with `!` (e.g. `feat!:`) or a `BREAKING CHANGE:` footer in the squash commit message. Check the commit title and message in the merge dialog: for a one-commit PR GitHub may use the commit title, not the PR title | major |
+| `chore:`, `docs:`, `ci:`, `test:`, `refactor:`, `style:`, `build:` | no release on their own |
+| Other non-breaking types | no release |
+
+If publishing fails after a release tag is created and that version is missing from the package, rerun the `CI/CD` workflow from `master` (Actions → Run workflow) with the exact existing release tag.

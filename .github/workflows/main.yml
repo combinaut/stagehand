@@ -1,0 +1,125 @@
+name: CI/CD
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Ruby ${{ matrix.ruby }} / Rails ${{ matrix.gemfile }}
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+
+    services: &mysql-service
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ruby: "3.2"
+            gemfile: rails_7.0
+          - ruby: "3.3"
+            gemfile: rails_7.0
+          - ruby: "3.2"
+            gemfile: rails_7.1
+          - ruby: "3.3"
+            gemfile: rails_7.1
+          - ruby: "3.3"
+            gemfile: rails_7.2
+          - ruby: "3.4"
+            gemfile: rails_7.2
+          - ruby: "3.3"
+            gemfile: rails_8.0
+          - ruby: "3.4"
+            gemfile: rails_8.0
+          - ruby: "3.4"
+            gemfile: rails_8.1
+          - ruby: "4.0"
+            gemfile: rails_8.1
+
+    env:
+      BUNDLE_GEMFILE: gemfiles/${{ matrix.gemfile }}.gemfile
+      BUNDLE_FROZEN: "false"
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Ruby ${{ matrix.ruby }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - name: Run tests
+        run: bundle exec rake db:create spec
+
+  release-please:
+    name: Release Please
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: test
+    runs-on: ubuntu-24.04
+    concurrency: release-please
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+
+  publish:
+    name: Publish Gem
+    if: >-
+      ${{ !cancelled() &&
+          (github.event_name == 'workflow_dispatch' ||
+           (github.event_name == 'push' && needs.release-please.result == 'success' &&
+            needs.release-please.outputs.release_created == 'true')) }}
+    needs: release-please
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+
+    services: *mysql-service
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && inputs.tag || needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - run: bundle exec rake db:create spec
+      - run: gem build stagehand.gemspec --output combinaut_stagehand.gem
+      - run: gem push combinaut_stagehand.gem --host https://rubygems.pkg.github.com/combinaut
+        env:
+          GEM_HOST_API_KEY: "Bearer ${{ github.token }}"
