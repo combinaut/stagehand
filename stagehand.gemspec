@@ -14,6 +14,11 @@ Gem::Specification.new do |s|
   s.description = "Simplify the management of a sandbox database that can sync content to a production database. Content changes can be bundled to allow partial syncs of the database."
   s.license     = "MIT"
 
+  s.metadata = {
+    "allowed_push_host" => "https://rubygems.pkg.github.com/combinaut",
+    "github_repo" => "ssh://github.com/combinaut/stagehand"
+  }
+
   s.files = Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.rdoc"]
 
   s.add_dependency 'rails', '>= 7.0', '< 8.2'

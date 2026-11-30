@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "f5c84e963b7f9a9afc2885215db1b0eb865ed278",
+  "packages": {
+    ".": {
+      "release-type": "ruby",
+      "component": "combinaut_stagehand",
+      "include-component-in-tag": false,
+      "version-file": "lib/stagehand/version.rb",
+      "changelog-path": "CHANGELOG.md"
+    }
+  }
+}
