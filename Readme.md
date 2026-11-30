@@ -678,7 +678,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 | --- | --- |
 | `fix:`, `perf:`, `revert:` | patch |
 | `feat:`, `feature:` | minor |
-| A type with `!` in the PR title (e.g. `feat!:`), or a `BREAKING CHANGE:` footer in the squash commit message (edit the commit message when merging; a footer only in the PR description does not count) | major |
+| A type with `!` (e.g. `feat!:`) or a `BREAKING CHANGE:` footer in the squash commit message. Check the commit title and message in the merge dialog: for a one-commit PR GitHub may use the commit title, not the PR title | major |
 | `chore:`, `docs:`, `ci:`, `test:`, `refactor:`, `style:`, `build:` | no release on their own |
 | Other non-breaking types | no release |
 
