@@ -1,4 +1,4 @@
-## Stagehand [![Gem Version](https://badge.fury.io/rb/combinaut_stagehand.svg)](https://badge.fury.io/rb/combinaut_stagehand)
+## Stagehand [![GitHub release](https://img.shields.io/github/v/release/combinaut/stagehand)](https://github.com/combinaut/stagehand/releases)
 
 By [Combinaut](http://www.combinaut.com/).
 
@@ -677,9 +677,11 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 | Commit prefix / footer | Version bump |
 | --- | --- |
 | `fix:`, `perf:`, `revert:` | patch |
-| `feat:` | minor |
-| Any type with `!` (e.g. `refactor!:`) or a `BREAKING CHANGE:` footer | major |
+| `feat:`, `feature:` | minor |
+| A type with `!` in the PR title (e.g. `feat!:`), or a `BREAKING CHANGE:` footer in the squash commit message (edit the commit message when merging; a footer only in the PR description does not count) | major |
 | `chore:`, `docs:`, `ci:`, `test:`, `refactor:`, `style:`, `build:` | no release on their own |
 | Other non-breaking types | no release |
+
+If publishing fails after a release tag is created and that version is missing from the package, rerun the `CI/CD` workflow from `master` (Actions → Run workflow) with the exact existing release tag.
 
 Installing `combinaut_stagehand` from GitHub Packages (`https://rubygems.pkg.github.com/combinaut`) requires a GitHub token with `read:packages`, even when the package is public.

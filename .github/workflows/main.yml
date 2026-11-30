@@ -96,8 +96,14 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
+      - name: Check master head
+        id: check-head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: head_sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/master" --jq .sha)" && if [ "$head_sha" = "$GITHUB_SHA" ]; then echo "is_head=true" >> "$GITHUB_OUTPUT"; else echo "is_head=false" >> "$GITHUB_OUTPUT"; fi
       - uses: googleapis/release-please-action@v5
         id: release
+        if: steps.check-head.outputs.is_head == 'true'
 
   publish:
     name: Publish Gem
