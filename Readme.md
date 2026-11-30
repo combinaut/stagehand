@@ -37,8 +37,12 @@ Rails 5.2 and 6.x appraisals were dropped for these reasons:
 1. Add **Stagehand** to your Gemfile:
 
   ```ruby
-  gem 'stagehand', :github => 'combinaut/stagehand'
+  source "https://rubygems.pkg.github.com/combinaut" do
+    gem "combinaut_stagehand"
+  end
   ```
+
+  Installing `combinaut_stagehand` from GitHub Packages requires a classic GitHub token with `read:packages`, even when the package is public.
 
 2. Make a copy of your existing database, this will serve as the Production database, while your current database will
 be used as the staging database.
@@ -683,5 +687,3 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 | Other non-breaking types | no release |
 
 If publishing fails after a release tag is created and that version is missing from the package, rerun the `CI/CD` workflow from `master` (Actions → Run workflow) with the exact existing release tag.
-
-Installing `combinaut_stagehand` from GitHub Packages (`https://rubygems.pkg.github.com/combinaut`) requires a GitHub token with `read:packages`, even when the package is public.
