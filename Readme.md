@@ -668,3 +668,18 @@ ruby bin/parallel_appraisal -- rspec spec/lib/staging/model_spec.rb
 ```
 
 Environment variables (`JOBS`, `APPRAISALS`, `APPRAISAL_COMMAND`) are also supported as fallbacks.
+
+
+## Releasing
+
+Releases are automated with [release-please](https://github.com/googleapis/release-please) from `master` using Conventional Commits. Merging a release-please PR tags `vX.Y.Z`, creates a GitHub Release, and publishes `combinaut_stagehand` to GitHub Packages (`https://rubygems.pkg.github.com/combinaut`).
+
+| Commit prefix / footer | Version bump |
+| --- | --- |
+| `fix:`, `perf:`, `revert:` | patch |
+| `feat:` | minor |
+| Any type with `!` (e.g. `refactor!:`) or a `BREAKING CHANGE:` footer | major |
+| `chore:`, `docs:`, `ci:`, `test:`, `refactor:`, `style:`, `build:` | no release on their own |
+| Other non-breaking types | no release |
+
+Installing `combinaut_stagehand` from GitHub Packages (`https://rubygems.pkg.github.com/combinaut`) requires a GitHub token with `read:packages`, even when the package is public.
