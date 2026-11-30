@@ -42,7 +42,7 @@ Rails 5.2 and 6.x appraisals were dropped for these reasons:
   end
   ```
 
-  Installing `combinaut_stagehand` from GitHub Packages requires a classic GitHub token with `read:packages`, even when the package is public.
+  Installing `combinaut_stagehand` from GitHub Packages requires a classic GitHub token with `read:packages`, even when the package is public (see [GitHub's RubyGems authentication instructions](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-rubygems-registry#authenticating-with-a-personal-access-token)).
 
 2. Make a copy of your existing database, this will serve as the Production database, while your current database will
 be used as the staging database.

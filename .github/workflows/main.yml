@@ -23,7 +23,7 @@ jobs:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-24.04
 
-    services:
+    services: &mysql-service
       mysql:
         image: mysql:8.0
         env:
@@ -63,12 +63,7 @@ jobs:
 
     env:
       BUNDLE_GEMFILE: gemfiles/${{ matrix.gemfile }}.gemfile
-      BUNDLE_DEPLOYMENT: "false"
       BUNDLE_FROZEN: "false"
-      DB_USERNAME: root
-      DB_PASSWORD: ""
-      DB_HOST: 127.0.0.1
-      DB_PORT: 3306
 
     steps:
       - uses: actions/checkout@v7
@@ -112,24 +107,7 @@ jobs:
       contents: read
       packages: write
 
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
-
-    env:
-      DB_USERNAME: root
-      DB_PASSWORD: ""
-      DB_HOST: 127.0.0.1
-      DB_PORT: 3306
+    services: *mysql-service
 
     steps:
       - uses: actions/checkout@v7
