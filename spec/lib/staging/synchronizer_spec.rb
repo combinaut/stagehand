@@ -594,6 +594,15 @@ describe Stagehand::Staging::Synchronizer do
       checklist = Stagehand::Staging::Checklist.new(created)
       expect{ subject.sync_checklist(checklist) }.to change { Stagehand::Production.status(created) }.from(:new).to(:not_modified)
     end
+
+    it 'does not slow down per entry as the number of subject entries grows' do
+      SourceRecord.insert_all(Array.new(4000) { {} })
+      checklist = Stagehand::Staging::Checklist.new(SourceRecord.all.to_a)
+      checklist.syncing_entries
+      allow(subject).to receive(:sync_entry)
+
+      expect { subject.sync_checklist(checklist) }.to take_less_than(0.5).seconds.over(samples: 1, warmup: 0)
+    end
   end
 
   shared_examples_for 'sync callbacks' do

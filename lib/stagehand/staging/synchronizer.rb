@@ -83,8 +83,9 @@ module Stagehand
 
       def sync_checklist(checklist, **opts)
         Database.transaction do
+          subject_entry_ids = checklist.subject_entries.map(&:id).to_set
           checklist.syncing_entries.each do |entry|
-            if checklist.subject_entries.include?(entry)
+            if subject_entry_ids.include?(entry.id)
               sync_entry(entry, :callbacks => [:sync, :sync_as_subject], **opts)
             else
               sync_entry(entry, :callbacks => [:sync, :sync_as_affected], **opts)
