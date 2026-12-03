@@ -596,12 +596,12 @@ describe Stagehand::Staging::Synchronizer do
     end
 
     it 'does not slow down per entry as the number of subject entries grows' do
-      SourceRecord.insert_all(Array.new(4000) { {} })
+      SourceRecord.insert_all(Array.new(4000) { { name: 'seed' } })
       checklist = Stagehand::Staging::Checklist.new(SourceRecord.all.to_a)
       checklist.syncing_entries
       allow(subject).to receive(:sync_entry)
 
-      expect { subject.sync_checklist(checklist) }.to take_less_than(0.5).seconds.over(samples: 1, warmup: 0)
+      expect { subject.sync_checklist(checklist) }.to take_less_than(0.5).seconds.over(samples: 3, warmup: 0)
     end
   end
 
