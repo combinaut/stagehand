@@ -318,6 +318,17 @@ rake stagehand:auto_sync[10] # Override default polling delay of 5 seconds
 Stagehand::Staging::Synchronizer.auto_sync(5.seconds) # Optional delay can be customized. Set to falsey value for no delay.
 ```
 
+Each `Stagehand::Staging::Synchronizer.sync` run (including `auto_sync` and `rake stagehand:sync`) emits a
+`sync.stagehand` `ActiveSupport::Notifications` event. Failed runs include `:exception` in `event.payload`:
+
+```ruby
+ActiveSupport::Notifications.subscribe('sync.stagehand') do |event|
+  next if event.payload.key?(:exception)
+
+  # Record completed sync run
+end
+```
+
 ### Immediate Syncing
 
 If an automated task makes changes to the database that need to be synced together, these can be wrapped in a special
