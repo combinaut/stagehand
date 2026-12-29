@@ -39,7 +39,28 @@ module Stagehand
 
       def sync(limit = nil, **opts)
         ActiveSupport::Notifications.instrument('sync.stagehand') do
-          perform_sync(limit, **opts)
+          synced_count = 0
+          deleted_count = 0
+
+          Rails.logger.info "Syncing"
+
+          Database.with_staging_connection do
+            iterate_autosyncable_entries do |entry|
+              sync_entry(entry, :callbacks => :sync, **opts)
+              synced_count += 1
+
+              scope = CommitEntry.matching(entry).not_in_progress
+              scope = scope.save_operations unless entry.delete_operation?
+              deleted_count += delete_without_range_locks(scope)
+
+              :stop if synced_count == limit
+            end
+          end
+
+          Rails.logger.info "Synced #{synced_count} entries"
+          Rails.logger.info "Removed #{deleted_count} stale entries"
+
+          synced_count
         end
       end
 
@@ -78,31 +99,6 @@ module Stagehand
       end
 
       private
-
-      def perform_sync(limit = nil, **opts)
-        synced_count = 0
-        deleted_count = 0
-
-        Rails.logger.info "Syncing"
-
-        Database.with_staging_connection do
-          iterate_autosyncable_entries do |entry|
-            sync_entry(entry, :callbacks => :sync, **opts)
-            synced_count += 1
-
-            scope = CommitEntry.matching(entry).not_in_progress
-            scope = scope.save_operations unless entry.delete_operation?
-            deleted_count += delete_without_range_locks(scope)
-
-            :stop if synced_count == limit
-          end
-        end
-
-        Rails.logger.info "Synced #{synced_count} entries"
-        Rails.logger.info "Removed #{deleted_count} stale entries"
-
-        return synced_count
-      end
 
       # Lazily iterate through millions of commit entries
       # Returns commit entries in ID descending order
