@@ -338,6 +338,33 @@ describe Stagehand::Staging::Synchronizer do
       end
     end
 
+    it 'instruments sync runs with a sync.stagehand event and returns the synced count' do
+      source_record.increment!(:counter)
+      events = []
+
+      result = ActiveSupport::Notifications.subscribed(->(event) { events << event }, 'sync.stagehand') do
+        subject.sync
+      end
+
+      expect(result).to eq(1)
+      expect(events.size).to eq(1)
+      expect(events.first.payload).not_to have_key(:exception)
+    end
+
+    it 're-raises errors and includes :exception in the sync.stagehand event payload' do
+      allow(described_class).to receive(:iterate_autosyncable_entries).and_raise(StandardError, 'sync failed')
+      events = []
+
+      expect do
+        ActiveSupport::Notifications.subscribed(->(event) { events << event }, 'sync.stagehand') do
+          subject.sync
+        end
+      end.to raise_error(StandardError, 'sync failed')
+
+      expect(events.size).to eq(1)
+      expect(events.first.payload[:exception]).to eq(['StandardError', 'sync failed'])
+    end
+
     context 'when another connection is writing to records being synced' do
       without_transactional_fixtures
 
